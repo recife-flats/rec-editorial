@@ -1,0 +1,197 @@
+/* ═══════════════════════════════════════════════════════
+       SEÇÃO — BLOG / ARTIGOS
+       Layout: BENTO GRID — mistura de cards grandes e pequenos
+       Cada card tem tamanho diferente, imagem + texto.
+    ═══════════════════════════════════════════════════════ */
+    #blog {
+      background: var(--cream);
+      padding: 100px 0;
+      overflow: hidden;
+    }
+ 
+    .blog-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      margin-bottom: 52px;
+      padding: 0 40px;
+      max-width: 1200px;
+      margin-left: auto; margin-right: auto;
+    }
+    .blog-header-right {
+      display: flex; align-items: center; gap: 20px; flex-shrink: 0;
+    }
+    .blog-count {
+      font-family: var(--font-display);
+      font-size: 13px; font-weight: 400;
+      color: var(--text-muted); letter-spacing: 0.08em;
+    }
+ 
+    /* BENTO GRID
+       5 cards num layout assimétrico:
+       ┌──────────────────┬──────────┐
+       │  CARD 1 (grande) │ CARD 2   │
+       │                  ├──────────┤
+       │                  │ CARD 3   │
+       ├────────┬─────────┴──────────┤
+       │ CARD 4 │      CARD 5        │
+       └────────┴────────────────────┘
+    */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      grid-template-rows: 300px 260px;
+      gap: 16px;
+      padding: 0 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+ 
+    /* Card de artigo */
+    .blog-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--cream-dark);
+      /* Estado inicial para GSAP */
+      opacity: 0;
+      transform: translateY(24px) scale(0.98);
+    }
+ 
+    /* Card 1: ocupa as 2 linhas na coluna esquerda */
+    .blog-card:nth-child(1) {
+      grid-row: span 2;
+    }
+ 
+    /* Imagem de fundo do card */
+    .blog-card-img {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center;
+      transition: transform 0.7s var(--ease);
+    }
+    .blog-card:hover .blog-card-img { transform: scale(1.05); }
+ 
+    /* Overlay gradiente nos cards */
+    .blog-card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(5,67,118,0.05) 0%,
+        rgba(5,67,118,0.7) 60%,
+        rgba(5,67,118,0.92) 100%
+      );
+      transition: opacity 0.4s;
+    }
+    .blog-card:hover .blog-card-overlay { opacity: 0.85; }
+ 
+    /* Conteúdo do card */
+    .blog-card-body {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 24px;
+      z-index: 2;
+    }
+ 
+    .blog-card-tag {
+      display: inline-block;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: #FCD34D;
+      margin-bottom: 10px;
+    }
+ 
+    .blog-card-title {
+      font-family: var(--font-display);
+      font-size: clamp(18px, 2vw, 26px);
+      font-weight: 400; color: var(--white);
+      line-height: 1.2; margin-bottom: 10px;
+    }
+    .blog-card:nth-child(1) .blog-card-title { font-size: clamp(22px, 2.5vw, 34px); }
+ 
+    .blog-card-meta {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 12px; color: rgba(255,255,255,0.55);
+    }
+    .blog-card-meta-dot {
+      width: 3px; height: 3px; border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+    }
+ 
+    /* Arrow que aparece no hover */
+    .blog-card-arrow {
+      position: absolute; top: 20px; right: 20px; z-index: 3;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--white); font-size: 14px;
+      opacity: 0; transform: scale(0.8);
+      transition: opacity 0.3s, transform 0.3s, background 0.3s;
+    }
+    .blog-card:hover .blog-card-arrow {
+      opacity: 1; transform: scale(1);
+      background: rgba(24,158,243,0.8);
+      border-color: rgba(24,158,243,0.5);
+    }
+ 
+    /* Card sem imagem — fundo texturizado (card 4) */
+    .blog-card--text {
+      background: var(--clay);
+      position: relative;
+    }
+    .blog-card--text .blog-card-body {
+      position: relative; bottom: auto;
+      height: 100%; display: flex; flex-direction: column;
+      justify-content: space-between; padding: 28px;
+    }
+    .blog-card--text .blog-card-tag { color: #FCD34D; }
+    .blog-card--text .blog-card-title { font-size: clamp(18px, 2vw, 24px); color: var(--white); }
+    .blog-card--text .blog-card-meta { color: rgba(255,255,255,0.45); }
+ 
+    /* Paginação / ver mais */
+    .blog-footer {
+      display: flex; justify-content: center; margin-top: 48px;
+    }
+ 
+    /* ═══════════════════════════════════════════════════════
+       BENTO ROW 2 — linha inferior tem grid diferente
+    ═══════════════════════════════════════════════════════ */
+    .bento-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.7fr;
+      grid-template-rows: 260px;
+      gap: 16px;
+      padding: 0 40px;
+      max-width: 1200px;
+      margin: 16px auto 0;
+    }
+ 
+    /* ═══════════════════════════════════════════════════════
+       ANIMAÇÃO DE TEXTO: REVEAL COM CLIP-PATH
+       Classe adicionada via GSAP — linhas de texto sobem
+       de baixo do container (efeito "máscara rasgando")
+    ═══════════════════════════════════════════════════════ */
+    .line-wrap { overflow: hidden; }
+    .line-inner { display: block; }
+ 
+    /* ═══════════════════════════════════════════════════════
+       RESPONSIVO
+    ═══════════════════════════════════════════════════════ */
+    @media (max-width: 900px) {
+      .amenidades-inner { grid-template-columns: 1fr; padding: 72px 24px; gap: 48px; }
+      .bento-grid, .bento-grid-2 { padding: 0 20px; }
+      .bento-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: 320px 220px 220px;
+      }
+      .blog-card:nth-child(1) { grid-row: span 1; }
+      .bento-grid-2 { grid-template-columns: 1fr; grid-template-rows: 220px 220px; }
+      .blog-header { padding: 0 20px; flex-direction: column; align-items: flex-start; }
+    }
+ 
+    @media (max-width: 600px) {
+      .amenidades-grid { grid-template-columns: 1fr; }
+      .amenidade-card--wide { flex-direction: column; align-items: flex-start; }
+    }
