@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recife Flats Temporada | Aluguel de Apartamentos em Recife</title>
+  <meta name="description" content="Apartamentos premium para temporada em Recife. Conforto, localização e experiências únicas no coração do Recife." />
+
+  <!-- ========================================
+       FONTES
+       Cormorant Garamond → display elegante
+       DM Sans            → corpo limpo e moderno
+  ======================================== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       VARIÁVEIS DE DESIGN
+       Paleta inspirada em Recife: terracota + areia + oceano
+    ============================================================ */
+    :root {
+      --cream:        #F6EFE4;   /* fundo principal, quente e acolhedor   */
+      --cream-dark:   #EDE4D5;   /* variação mais escura do fundo         */
+      --clay:         #6E2410;   /* terracota escura — cor primária/CTA   */
+      --clay-light:   #9B3D24;   /* variação mais clara da primária       */
+      --sand:         #C49B6A;   /* dourado/areia — cor de destaque       */
+      --sand-light:   #DEC09A;   /* areia clara — hovers e bordas         */
+      --ocean:        #1A3F52;   /* azul profundo — contraste editorial   */
+      --text:         #0D0D0D;   /* texto principal                       */
+      --text-muted:   #6B6560;   /* texto secundário                      */
+      --white:        #FFFFFF;
+      --nav-height:   84px;      /* altura fixa da navbar                 */
+
+      /* Tipografia */
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-body:    'DM Sans', sans-serif;
+
+      /* Transições */
+      --ease-smooth:  cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --ease-bounce:  cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--cream);
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    img { display: block; max-width: 100%; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+    /* ============================================================
+       UTILITÁRIOS
+    ============================================================ */
+    /* Classe helper para animações com GSAP — os elementos começam
+       invisíveis e o JS os anima para opacity:1 + y:0 */
+    .anim-fade-up  { opacity: 0; transform: translateY(40px); }
+    .anim-fade-in  { opacity: 0; }
+
+    /* Wrapper de letras para a animação letra a letra */
+    .letter { display: inline-block; }
+
+    /* ============================================================
+       NAVBAR
+       Começa transparente sobre o hero.
+       Ao rolar (classe .scrolled adicionada via JS), fica sólida.
+    ============================================================ */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      padding: 0 40px;
+
+      /* Estado inicial: transparente */
+      background-color: transparent;
+      transition:
+        background-color 0.5s var(--ease-smooth),
+        backdrop-filter  0.5s var(--ease-smooth),
+        box-shadow       0.5s var(--ease-smooth);
+    }
+
+    /* Estado após scroll */
+    #navbar.scrolled {
+      background-color: rgba(246, 239, 228, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 1px 0 rgba(110, 36, 16, 0.08);
+    }
+
+    /* --- Layout interno da navbar --- */
+    .nav-inner {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    /* --- LOGO --- */
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Ícone do logo — palma estilizada em SVG inline */
+    .nav-logo-icon {
+      width: 36px;
+      height: 36px;
+      background-color: var(--clay);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.3s;
+    }
+    .nav-logo:hover .nav-logo-icon { background-color: var(--clay-light); }
+
+    .nav-logo-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .nav-logo-name {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.01em;
+    }
+
+    /* Em cima do hero branco, logo texto fica branco */
+    #navbar:not(.scrolled) .nav-logo-name { color: var(--white); }
+
+    .nav-logo-sub {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--sand);
+    }
+
+    /* --- LINKS CENTRAIS --- */
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 100px;
+      transition: background-color 0.3s, color 0.3s;
+      position: relative;
+    }
+
+    /* Links brancos sobre o hero */
+    #navbar:not(.scrolled) .nav-links a { color: rgba(255,255,255,0.85); }
+    #navbar:not(.scrolled) .nav-links a:hover { color: var(--white); background-color: rgba(255,255,255,0.12); }
+
+    .nav-links a:hover {
+      background-color: var(--cream-dark);
+      color: var(--clay);
+    }
+
+    .nav-links a.active { color: var(--clay); }
+    #navbar:not(.scrolled) .nav-links a.active { color: var(--white); }
+
+    /* --- AÇÕES DIREITA --- */
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Botão WhatsApp — pill com ícone */
+    .btn-whatsapp {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--clay);
+      color: var(--white);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 10px 20px;
+      border-radius: 100px;
+      transition: background-color 0.3s var(--ease-smooth), transform 0.2s;
+    }
+
+    .btn-whatsapp:hover {
+      background-color: var(--clay-light);
+      transform: translateY(-1px);
+    }
+
+    .btn-whatsapp svg { flex-shrink: 0; }
+
+    /* Sobre o hero transparente, o botão fica com borda */
+    #navbar:not(.scrolled) .btn-whatsapp {
+      background-color: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.4);
+      backdrop-filter: blur(4px);
+    }
+    #navbar:not(.scrolled) .btn-whatsapp:hover {
+      background-color: rgba(255,255,255,0.25);
+    }
+
+    /* --- HAMBURGER (mobile) --- */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px;
+      cursor: pointer;
+    }
+
+    .nav-hamburger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background-color: var(--text);
+      border-radius: 2px;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+
+    #navbar:not(.scrolled) .nav-hamburger span { background-color: var(--white); }
+
+    /* Estado aberto do hamburger */
+    .nav-hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+    .nav-hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+    /* --- MENU MOBILE OVERLAY --- */
+    .nav-mobile-menu {
+      position: fixed;
+      inset: 0;
+      background-color: var(--cream);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s var(--ease-smooth);
+    }
+
+    .nav-mobile-menu.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .nav-mobile-menu a {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 6vw, 48px);
+      font-weight: 400;
+      color: var(--clay);
+      letter-spacing: 0.02em;
+      padding: 8px 20px;
+      transition: color 0.2s;
+    }
+    .nav-mobile-menu a:hover { color: var(--sand); }
+
+    /* ============================================================
+       HERO SECTION
+       Layout assimétrico:
+         - Esquerda (55%): conteúdo textual sobre fundo escuro/imagem
+         - Direita (45%): colagem de imagens com cartão flutuante
+    ============================================================ */
+    #hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 680px;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* --- PAINEL ESQUERDO --- */
+    .hero-left {
+      position: relative;
+      width: 58%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Imagem de fundo do painel esquerdo */
+    .hero-bg-image {
+      position: absolute;
+      inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?w=1400&q=80');
+      background-size: cover;
+      background-position: center;
+
+      /* Escala levemente maior para dar efeito de parallax no GSAP */
+      transform: scale(1.08);
+      transform-origin: center;
+      transition: transform 0.1s linear;
+    }
+
+    /* Overlay gradiente para legibilidade do texto */
+    .hero-bg-image::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(13, 13, 13, 0.72) 0%,
+        rgba(26, 63, 82, 0.45) 60%,
+        rgba(13, 13, 13, 0.20) 100%
+      );
+    }
+
+    /* Textura de grain sutil para sofisticar */
+    .hero-left::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 200px;
+    }
+
+    /* Conteúdo do painel esquerdo */
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: calc(var(--nav-height) + 20px) 60px 60px 60px;
+    }
+
+    /* Pílula de subtítulo / badge */
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: rgba(196, 155, 106, 0.2);
+      border: 1px solid rgba(196, 155, 106, 0.5);
+      backdrop-filter: blur(8px);
+      border-radius: 100px;
+      padding: 7px 16px;
+      width: fit-content;
+      margin-bottom: 28px;
+    }
+
+    .hero-badge-dot {
+      width: 6px;
+      height: 6px;
+      background-color: var(--sand);
+      border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.7); }
+    }
+
+    .hero-badge-text {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--sand);
+    }
+
+    /* Título principal — grande, serifa editorial */
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 5.5vw, 80px);
+      font-weight: 300;
+      line-height: 1.12;
+      color: var(--white);
+      letter-spacing: -0.01em;
+      margin-bottom: 24px;
+
+      /* Cada .letter é injetado pelo JS para animação */
+    }
+
+    /* Italic em "Recife" para toque editorial */
+    .hero-title em {
+      font-style: italic;
+      font-weight: 300;
+      color: var(--sand);
+    }
+
+    /* Subtexto / descrição */
+    .hero-description {
+      font-size: clamp(15px, 1.2vw, 17px);
+      line-height: 1.7;
+      color: rgba(255,255,255,0.72);
+      max-width: 440px;
+      margin-bottom: 40px;
+    }
+
+    /* Grupo de botões CTA */
+    .hero-cta-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Botão primário */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--clay);
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 14px 28px;
+      border-radius: 100px;
+      transition:
+        background-color 0.3s var(--ease-smooth),
+        transform 0.2s var(--ease-smooth),
+        box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Shimmer efeito no hover */
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn-primary:hover::before { left: 100%; }
+
+    .btn-primary:hover {
+      background-color: var(--clay-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(110, 36, 16, 0.35);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    /* Botão secundário / ghost */
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.85);
+      border-bottom: 1px solid rgba(255,255,255,0.4);
+      padding-bottom: 2px;
+      transition: color 0.3s, border-color 0.3s;
+    }
+
+    .btn-secondary:hover {
+      color: var(--white);
+      border-color: rgba(255,255,255,0.9);
+    }
+
+    .btn-secondary svg {
+      transition: transform 0.3s var(--ease-smooth);
+    }
+    .btn-secondary:hover svg { transform: translateX(4px); }
+
+    /* Barra de stats na parte inferior esquerda */
+    .hero-stats {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      margin-top: 56px;
+      padding-top: 32px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .hero-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .hero-stat-number {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 500;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    .hero-stat-label {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .hero-stats-divider {
+      width: 1px;
+      height: 40px;
+      background-color: rgba(255,255,255,0.12);
+    }
+
+    /* --- PAINEL DIREITO --- */
+    .hero-right {
+      width: 42%;
+      height: 100%;
+      background-color: var(--cream-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--nav-height) + 30px) 40px 40px 40px;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Detalhe decorativo: arco no canto superior esquerdo */
+    .hero-right::before {
+      content: '';
+      position: absolute;
+      top: -120px;
+      left: -120px;
+      width: 280px;
+      height: 280px;
+      border: 1px solid var(--sand-light);
+      border-radius: 50%;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .hero-right::after {
+      content: '';
+      position: absolute;
+      bottom: -80px;
+      right: -80px;
+      width: 200px;
+      height: 200px;
+      border: 1px solid var(--sand-light);
+      border-radius: 50%;
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    /* Coluna de imagens empilhadas */
+    .hero-images-col {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    /* Card de imagem individual */
+    .hero-img-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* Cartão grande (superior) */
+    .hero-img-card.large { flex: 1.6; min-height: 0; }
+
+    /* Cartão pequeno (inferior) */
+    .hero-img-card.small { flex: 1; min-height: 0; }
+
+    .hero-img-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s var(--ease-smooth);
+    }
+
+    .hero-img-card:hover img { transform: scale(1.04); }
+
+    /* Overlay escuro nos cards */
+    .hero-img-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.45) 100%);
+      pointer-events: none;
+    }
+
+    /* Labels dentro dos cards */
+    .hero-img-label {
+      position: absolute;
+      bottom: 14px;
+      left: 16px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hero-img-label-name {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    .hero-img-label-location {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.65);
+    }
+
+    /* Status pill (Disponível / Reservado) */
+    .hero-img-status {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 2;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--white);
+      background-color: rgba(196, 155, 106, 0.85);
+      backdrop-filter: blur(4px);
+      padding: 5px 12px;
+      border-radius: 100px;
+    }
+
+    .hero-img-status.available { background-color: rgba(26, 63, 82, 0.85); }
+
+    /* --- CARTÃO FLUTUANTE DE AVALIAÇÃO --- */
+    /* Aparece sobre os dois cards, posicionado com absolute */
+    .hero-floating-card {
+      position: absolute;
+      bottom: 44px;
+      right: -16px;
+      z-index: 10;
+      background-color: var(--white);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
+      min-width: 180px;
+
+      /* Animação de float infinita via CSS */
+      animation: float-card 3s ease-in-out infinite;
+    }
+
+    @keyframes float-card {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-8px); }
+    }
+
+    .hero-card-rating {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .hero-card-stars {
+      display: flex;
+      gap: 2px;
+    }
+
+    .hero-card-stars svg { color: var(--sand); }
+
+    .hero-card-rating-num {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .hero-card-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .hero-card-reviews {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* --- INDICADOR DE SCROLL --- */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0.6;
+      cursor: pointer;
+      transition: opacity 0.3s;
+    }
+
+    .scroll-indicator:hover { opacity: 1; }
+
+    .scroll-indicator-text {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .scroll-indicator-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(180deg, var(--sand) 0%, transparent 100%);
+      animation: scroll-line 1.6s ease-in-out infinite;
+    }
+
+    @keyframes scroll-line {
+      0%   { transform: scaleY(0); transform-origin: top; }
+      50%  { transform: scaleY(1); transform-origin: top; }
+      51%  { transform: scaleY(1); transform-origin: bottom; }
+      100% { transform: scaleY(0); transform-origin: bottom; }
+    }
+
+    /* ============================================================
+       ANÚNCIO / TICKER (faixa animada entre nav e hero)
+       Opcional — pequena barra que anuncia promoção
+    ============================================================ */
+    .announcement-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1001;
+      background-color: var(--clay);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-align: center;
+      padding: 8px 20px;
+      transition: transform 0.4s var(--ease-smooth);
+    }
+
+    .announcement-bar span { color: var(--sand); }
+
+    /* Quando o usuário rolar, a barra de anúncio some */
+    .announcement-bar.hidden { transform: translateY(-100%); }
+
+    /* Quando a barra de anúncio existe, empurra o navbar para baixo */
+    #navbar { top: 36px; }
+    #navbar.no-announcement { top: 0; }
+
+    .announcement-close {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      opacity: 0.6;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      background: none;
+      border: none;
+      color: var(--white);
+      line-height: 1;
+    }
+    .announcement-close:hover { opacity: 1; }
+
+    /* ============================================================
+       RESPONSIVO — TABLET (≤ 991px)
+    ============================================================ */
+    @media (max-width: 991px) {
+      #navbar { padding: 0 24px; }
+
+      .nav-links { display: none; }
+
+      .nav-hamburger { display: flex; }
+
+      #hero { height: auto; min-height: 100vh; flex-direction: column; }
+
+      .hero-left {
+        width: 100%;
+        height: 60vh;
+        min-height: 420px;
+      }
+
+      .hero-content {
+        padding: calc(var(--nav-height) + 20px) 32px 40px 32px;
+      }
+
+      .hero-right {
+        width: 100%;
+        height: 40vh;
+        min-height: 320px;
+        flex-direction: row;
+        padding: 24px 32px;
+      }
+
+      .hero-images-col { flex-direction: row; }
+
+      .hero-img-card.large { flex: 1.4; }
+      .hero-img-card.small { flex: 1; }
+
+      .hero-floating-card {
+        bottom: auto;
+        top: -16px;
+        right: -8px;
+      }
+
+      .hero-stats { gap: 20px; margin-top: 32px; }
+    }
+
+    /* ============================================================
+       RESPONSIVO — MOBILE (≤ 600px)
+    ============================================================ */
+    @media (max-width: 600px) {
+      #navbar { padding: 0 16px; }
+
+      .announcement-bar { font-size: 11px; padding: 7px 40px 7px 16px; }
+      #navbar { top: 32px; }
+
+      .hero-left { height: 70vh; }
+      .hero-content { padding: calc(var(--nav-height) + 10px) 20px 32px 20px; }
+
+      .hero-title { font-size: clamp(36px, 9vw, 54px); }
+
+      .hero-right {
+        height: 35vh;
+        padding: 16px 20px;
+        flex-direction: row;
+        gap: 10px;
+      }
+
+      .hero-stats { gap: 16px; margin-top: 24px; }
+      .hero-stat-number { font-size: 24px; }
+
+      .hero-floating-card { display: none; } /* esconde em telas muito pequenas */
+
+      .btn-whatsapp .btn-label { display: none; } /* só ícone no mobile */
+      .btn-whatsapp { padding: 10px; border-radius: 50%; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       BARRA DE ANÚNCIO
+       Comentar/remover esse bloco se não quiser usar
+  ============================================================ -->
+  <div class="announcement-bar" id="announcement-bar">
+    🌴 Promoção de Temporada — <span>até 20% off</span> nas reservas de 5+ noites &nbsp;•&nbsp; Reserve agora!
+    <button class="announcement-close" id="close-announcement" aria-label="Fechar anúncio">✕</button>
+  </div>
+
+  <!-- ============================================================
+       NAVBAR
+  ============================================================ -->
+  <header id="navbar" role="banner">
+    <div class="nav-inner">
+
+      <!-- LOGO -->
+      <a href="#" class="nav-logo" aria-label="Recife Flats — Página Inicial">
+        <div class="nav-logo-icon" aria-hidden="true">
+          <!-- Ícone: silhueta de prédio com palmeira, SVG inline -->
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="8" width="7" height="10" rx="1" fill="white" fill-opacity="0.9"/>
+            <rect x="11" y="5" width="7" height="13" rx="1" fill="white" fill-opacity="0.7"/>
+            <rect x="5" y="11" width="1.5" height="2" rx="0.3" fill="#6E2410"/>
+            <rect x="8" y="11" width="1.5" height="2" rx="0.3" fill="#6E2410"/>
+            <rect x="13" y="8" width="1.5" height="2" rx="0.3" fill="#6E2410"/>
+            <rect x="16" y="8" width="1.5" height="2" rx="0.3" fill="#6E2410"/>
+            <rect x="13" y="11" width="1.5" height="2" rx="0.3" fill="#6E2410"/>
+            <rect x="16" y="11" width="1.5" height="2" rx="0.3" fill="#6E2410"/>
+          </svg>
+        </div>
+        <div class="nav-logo-text">
+          <span class="nav-logo-name">Recife Flats</span>
+          <span class="nav-logo-sub">Temporada</span>
+        </div>
+      </a>
+
+      <!-- LINKS DE NAVEGAÇÃO (desktop) -->
+      <nav role="navigation" aria-label="Menu principal">
+        <ul class="nav-links">
+          <li><a href="#" class="active">Início</a></li>
+          <li><a href="#apartamentos">Apartamentos</a></li>
+          <li><a href="#sobre">Sobre</a></li>
+          <li><a href="#depoimentos">Depoimentos</a></li>
+          <li><a href="#contato">Contato</a></li>
+        </ul>
+      </nav>
+
+      <!-- AÇÕES: botão WhatsApp + hamburger mobile -->
+      <div class="nav-actions">
+        <a href="https://wa.me/558100000000" class="btn-whatsapp" target="_blank" rel="noopener" aria-label="Contato pelo WhatsApp">
+          <!-- Ícone WhatsApp -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+          </svg>
+          <span class="btn-label">WhatsApp</span>
+        </a>
+
+        <!-- Botão hamburger (visível apenas em mobile) -->
+        <button class="nav-hamburger" id="nav-hamburger" aria-label="Abrir menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+
+    </div><!-- /.nav-inner -->
+  </header>
+
+  <!-- Menu mobile overlay -->
+  <div class="nav-mobile-menu" id="mobile-menu" role="dialog" aria-label="Menu de navegação">
+    <a href="#" onclick="closeMobileMenu()">Início</a>
+    <a href="#apartamentos" onclick="closeMobileMenu()">Apartamentos</a>
+    <a href="#sobre" onclick="closeMobileMenu()">Sobre</a>
+    <a href="#depoimentos" onclick="closeMobileMenu()">Depoimentos</a>
+    <a href="#contato" onclick="closeMobileMenu()">Contato</a>
+    <a href="https://wa.me/558100000000" target="_blank" style="margin-top:24px; color: var(--sand);">
+      📲 Fale pelo WhatsApp
+    </a>
+  </div>
+
+  <!-- ============================================================
+       HERO SECTION
+  ============================================================ -->
+  <section id="hero" aria-label="Apresentação — Recife Flats Temporada">
+
+    <!-- ─── PAINEL ESQUERDO: Imagem + texto ─── -->
+    <div class="hero-left">
+
+      <!-- Imagem de fundo com parallax suave -->
+      <div class="hero-bg-image" id="hero-bg" aria-hidden="true"></div>
+
+      <!-- Conteúdo principal -->
+      <div class="hero-content">
+
+        <!-- Badge animado -->
+        <div class="hero-badge anim-fade-in">
+          <div class="hero-badge-dot"></div>
+          <span class="hero-badge-text">Recife · Boa Viagem · Pina</span>
+        </div>
+
+        <!-- Título com animação letra a letra via GSAP -->
+        <h1 class="hero-title">
+          <!-- O JS vai quebrar esse texto em .letter spans -->
+          Viva o melhor de <em>Recife</em> com conforto real
+        </h1>
+
+        <!-- Descrição -->
+        <p class="hero-description anim-fade-up">
+          Apartamentos totalmente equipados para temporada, a passos da praia.
+          Ideal para famílias, casais e viajantes exigentes.
+        </p>
+
+        <!-- Botões CTA -->
+        <div class="hero-cta-group anim-fade-up">
+          <a href="#apartamentos" class="btn-primary">
+            Ver Apartamentos
+            <!-- Seta direita -->
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </a>
+          <a href="#contato" class="btn-secondary">
+            Consultar disponibilidade
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </a>
+        </div>
+
+        <!-- Estatísticas -->
+        <div class="hero-stats">
+          <div class="hero-stat anim-fade-in">
+            <span class="hero-stat-number" data-count="4">4</span>
+            <span class="hero-stat-label">Apartamentos</span>
+          </div>
+          <div class="hero-stats-divider"></div>
+          <div class="hero-stat anim-fade-in">
+            <span class="hero-stat-number" data-count="200">200<span>+</span></span>
+            <span class="hero-stat-label">Hóspedes Felizes</span>
+          </div>
+          <div class="hero-stats-divider"></div>
+          <div class="hero-stat anim-fade-in">
+            <span class="hero-stat-number">4.9</span>
+            <span class="hero-stat-label">Nota Média</span>
+          </div>
+        </div>
+
+      </div><!-- /.hero-content -->
+    </div><!-- /.hero-left -->
+
+    <!-- ─── PAINEL DIREITO: Cards de imagem ─── -->
+    <div class="hero-right">
+
+      <div class="hero-images-col">
+
+        <!-- Card 1 — apartamento grande -->
+        <div class="hero-img-card large anim-fade-in">
+          <img
+            src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=700&q=80"
+            alt="Apartamento em Boa Viagem — sala de estar moderna"
+            loading="eager"
+          />
+          <span class="hero-img-status available">Disponível</span>
+          <div class="hero-img-label">
+            <span class="hero-img-label-name">Flat Boa Viagem Premium</span>
+            <span class="hero-img-label-location">Boa Viagem, Recife</span>
+          </div>
+        </div>
+
+        <!-- Card 2 — apartamento menor -->
+        <div class="hero-img-card small anim-fade-in">
+          <img
+            src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=700&q=80"
+            alt="Apartamento no Pina — quarto vista mar"
+            loading="eager"
+          />
+          <span class="hero-img-status">Reservado</span>
+          <div class="hero-img-label">
+            <span class="hero-img-label-name">Studio Pina Vista Mar</span>
+            <span class="hero-img-label-location">Pina, Recife</span>
+          </div>
+        </div>
+
+        <!-- Cartão flutuante de avaliação -->
+        <div class="hero-floating-card anim-fade-in" aria-label="Avaliação dos hóspedes">
+          <div class="hero-card-rating">
+            <div class="hero-card-stars" aria-label="5 estrelas">
+              <!-- 5 estrelas -->
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <span class="hero-card-rating-num">4.9</span>
+          </div>
+          <div class="hero-card-label">Hóspedes satisfeitos</div>
+          <div class="hero-card-reviews">+200 avaliações</div>
+        </div>
+
+      </div><!-- /.hero-images-col -->
+
+    </div><!-- /.hero-right -->
+
+    <!-- Indicador de scroll -->
+    <div class="scroll-indicator" role="presentation" aria-hidden="true">
+      <span class="scroll-indicator-text">Scroll</span>
+      <div class="scroll-indicator-line"></div>
+    </div>
+
+  </section><!-- /#hero -->
+
+
+  <!-- ============================================================
+       PLACEHOLDER — próximas seções serão adicionadas aqui
+       (Apartamentos, Sobre, Depoimentos, Contato, Footer)
+  ============================================================ -->
+  <div style="height:120px; background:var(--cream); display:flex; align-items:center; justify-content:center;">
+    <p style="font-family:var(--font-body); color:var(--text-muted); font-size:14px; letter-spacing:0.06em; text-transform:uppercase;">
+      ↓ Próximas seções em breve ↓
+    </p>
+  </div>
+
+
+  <!-- ============================================================
+       SCRIPTS
+  ============================================================ -->
+
+  <!-- GSAP Core + ScrollTrigger via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <script>
+    /* ==============================================================
+       INICIALIZAÇÃO GSAP
+    ============================================================== */
+    gsap.registerPlugin(ScrollTrigger);
+
+    /* ==============================================================
+       NAVBAR: torna sólida ao rolar
+    ============================================================== */
+    const navbar        = document.getElementById('navbar');
+    const announcement  = document.getElementById('announcement-bar');
+    const closeBtn      = document.getElementById('close-announcement');
+
+    // Altura da barra de anúncio
+    let announcementVisible = true;
+
+    function updateNavbar() {
+      const scrollY = window.scrollY;
+      // Se rolou mais de 20px, navbar fica sólida
+      if (scrollY > 20) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+      // Esconde barra de anúncio após 200px
+      if (scrollY > 200 && announcementVisible) {
+        announcement.classList.add('hidden');
+        navbar.style.top = '0';
+      } else if (scrollY <= 200 && announcementVisible) {
+        announcement.classList.remove('hidden');
+        navbar.style.top = announcement.offsetHeight + 'px';
+      }
+    }
+
+    window.addEventListener('scroll', updateNavbar, { passive: true });
+    updateNavbar(); // Estado inicial
+
+    // Fechar barra de anúncio manualmente
+    closeBtn.addEventListener('click', () => {
+      announcement.classList.add('hidden');
+      navbar.style.top = '0';
+      announcementVisible = false;
+    });
+
+    /* ==============================================================
+       HAMBURGER / MENU MOBILE
+    ============================================================== */
+    const hamburger   = document.getElementById('nav-hamburger');
+    const mobileMenu  = document.getElementById('mobile-menu');
+
+    hamburger.addEventListener('click', () => {
+      const isOpen = mobileMenu.classList.toggle('open');
+      hamburger.classList.toggle('open', isOpen);
+      hamburger.setAttribute('aria-expanded', String(isOpen));
+      // Trava o scroll da página quando menu está aberto
+      document.body.style.overflow = isOpen ? 'hidden' : '';
+    });
+
+    function closeMobileMenu() {
+      mobileMenu.classList.remove('open');
+      hamburger.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+
+    // Fechar menu ao clicar fora (no overlay)
+    mobileMenu.addEventListener('click', (e) => {
+      if (e.target === mobileMenu) closeMobileMenu();
+    });
+
+    /* ==============================================================
+       ANIMAÇÃO: TÍTULO letra a letra
+       Mesmo padrão do template original — cada letra recebe um
+       span.letter e são animadas com stagger pelo GSAP
+    ============================================================== */
+    function animateTitle(element, delay = 0) {
+      if (!element) return;
+
+      // Quebra o texto preservando as tags internas (como <em>)
+      // Estratégia: anima os nós de texto, não as tags
+      const processNode = (node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const letters = node.textContent.split('');
+          const fragment = document.createDocumentFragment();
+          letters.forEach(letter => {
+            const span = document.createElement('span');
+            span.className = 'letter';
+            span.textContent = letter;
+            // Preserva espaços como non-breaking para não colapsar
+            if (letter === ' ') span.innerHTML = '&nbsp;';
+            fragment.appendChild(span);
+          });
+          node.parentNode.replaceChild(fragment, node);
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          // Para nós de elemento (ex: <em>), processa seus filhos
+          Array.from(node.childNodes).forEach(processNode);
+        }
+      };
+
+      Array.from(element.childNodes).forEach(processNode);
+
+      // Anima todas as letras dentro do elemento
+      gsap.fromTo(
+        element.querySelectorAll('.letter'),
+        { opacity: 0, y: 18 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.5,
+          ease: 'power2.out',
+          stagger: 0.022,
+          delay: delay,
+          scrollTrigger: {
+            trigger: element,
+            start: 'top 85%',
+            toggleActions: 'play none none none',
+          }
+        }
+      );
+    }
+
+    // Anima o título do hero com delay para entrar após a badge
+    window.addEventListener('DOMContentLoaded', () => {
+      animateTitle(document.querySelector('.hero-title'), 0.3);
+    });
+
+    /* ==============================================================
+       ANIMAÇÃO: Elementos com .anim-fade-up e .anim-fade-in
+       Usa ScrollTrigger para ativar quando entra na viewport
+    ============================================================== */
+    // Fade-up (sobe enquanto aparece)
+    gsap.utils.toArray('.anim-fade-up').forEach((el, i) => {
+      gsap.fromTo(el,
+        { opacity: 0, y: 40 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          ease: 'power3.out',
+          delay: i * 0.12,
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 88%',
+            toggleActions: 'play none none none',
+          }
+        }
+      );
+    });
+
+    // Fade-in simples
+    gsap.utils.toArray('.anim-fade-in').forEach((el, i) => {
+      gsap.fromTo(el,
+        { opacity: 0 },
+        {
+          opacity: 1,
+          duration: 0.9,
+          ease: 'power2.out',
+          delay: i * 0.1,
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 88%',
+            toggleActions: 'play none none none',
+          }
+        }
+      );
+    });
+
+    /* ==============================================================
+       ANIMAÇÃO: PARALLAX na imagem de fundo do hero
+       A imagem se move levemente ao rolar, criando profundidade
+    ============================================================== */
+    const heroBg = document.getElementById('hero-bg');
+    if (heroBg) {
+      gsap.to(heroBg, {
+        yPercent: 15,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#hero',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        }
+      });
+    }
+
+    /* ==============================================================
+       ANIMAÇÃO: Cards do lado direito — entram com delay escalonado
+    ============================================================== */
+    gsap.utils.toArray('.hero-img-card').forEach((card, i) => {
+      gsap.fromTo(card,
+        { opacity: 0, y: 30 + (i * 20), scale: 0.97 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 1,
+          ease: 'power3.out',
+          delay: 0.4 + (i * 0.2),
+        }
+      );
+    });
+
+    /* ==============================================================
+       ANIMAÇÃO: Entry do cartão flutuante
+    ============================================================== */
+    gsap.fromTo('.hero-floating-card',
+      { opacity: 0, x: 20, scale: 0.9 },
+      { opacity: 1, x: 0, scale: 1, duration: 0.9, ease: 'back.out(1.4)', delay: 1.0 }
+    );
+
+    /* ==============================================================
+       ANIMAÇÃO: Badge e conteúdo do hero — sequência de entrada
+    ============================================================== */
+    const heroTimeline = gsap.timeline({ delay: 0.1 });
+
+    heroTimeline
+      .fromTo('.hero-badge',
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }
+      )
+      // O título é animado separadamente pela função animateTitle()
+      .fromTo('.hero-description',
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' },
+        '-=0.2'
+      )
+      .fromTo('.hero-cta-group',
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' },
+        '-=0.4'
+      )
+      .fromTo('.hero-stats',
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' },
+        '-=0.3'
+      );
+
+    /* ==============================================================
+       CONTADOR ANIMADO nos números das estatísticas
+       Os spans com data-count são animados de 0 até o valor final
+    ============================================================== */
+    document.querySelectorAll('[data-count]').forEach(el => {
+      const target = parseInt(el.getAttribute('data-count'), 10);
+      const suffix = el.querySelector('span') ? el.querySelector('span').textContent : '';
+
+      gsap.fromTo({ val: 0 },
+        { val: 0 },
+        {
+          val: target,
+          duration: 1.8,
+          ease: 'power2.out',
+          delay: 0.8,
+          onUpdate: function () {
+            // Atualiza o texto mantendo o sufixo (ex: "+")
+            const rounded = Math.round(this.targets()[0].val);
+            el.innerHTML = rounded + '<span>' + suffix + '</span>';
+          },
+          scrollTrigger: {
+            trigger: '.hero-stats',
+            start: 'top 90%',
+            toggleActions: 'play none none none',
+          }
+        }
+      );
+    });
+
+    /* ==============================================================
+       LINK ATIVO NA NAV ao rolar entre seções
+       Detecta qual seção está visível e atualiza o link ativo
+    ============================================================== */
+    const sections  = document.querySelectorAll('section[id]');
+    const navLinks  = document.querySelectorAll('.nav-links a');
+
+    const sectionObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(link => link.classList.remove('active'));
+          const activeLink = document.querySelector(`.nav-links a[href="#${entry.target.id}"]`);
+          if (activeLink) activeLink.classList.add('active');
+        }
+      });
+    }, { threshold: 0.4 });
+
+    sections.forEach(sec => sectionObserver.observe(sec));
+
+  </script>
+
+</body>
+</html>
